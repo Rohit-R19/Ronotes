@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ronotes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- ========== SIDEBAR ========== -->
+        <aside id="sidebar">
+            <div id="sidebar-header">
+                <div id="app-logo">
+                    <span class="logo-icon">◆</span>
+                    <span class="logo-text">Ronotes</span>
+                </div>
+
+                <!-- Mode Toggle -->
+                <div id="mode-toggle">
+                    <div id="mode-toggle-indicator"></div>
+                    <button id="mode-productivity-btn" class="mode-btn active" data-mode="productivity">
+                        <span class="mode-icon">⚡</span>
+                        <span>Productivity</span>
+                    </button>
+                    <button id="mode-notes-btn" class="mode-btn" data-mode="notes">
+                        <span class="mode-icon">📓</span>
+                        <span>Course Notes</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ===== PRODUCTIVITY SIDEBAR ===== -->
+            <div id="productivity-sidebar">
+                <!-- Calendar Widget -->
+                <div id="calendar-container">
+                    <div id="calendar-header">
+                        <button id="cal-prev-btn" class="cal-nav-btn" title="Previous month">‹</button>
+                        <span id="cal-month-year"></span>
+                        <button id="cal-next-btn" class="cal-nav-btn" title="Next month">›</button>
+                    </div>
+                    <div id="calendar-weekdays">
+                        <span>Mo</span><span>Tu</span><span>We</span>
+                        <span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
+                    </div>
+                    <div id="calendar-grid"></div>
+                    <button id="cal-today-btn" class="cal-today-btn">Today</button>
+                </div>
+
+                <!-- Daily Summary -->
+                <div id="daily-summary" class="sidebar-card">
+                    <h3 class="sidebar-card-title">Summary</h3>
+                    <div class="summary-stat">
+                        <span class="summary-icon">✓</span>
+                        <span id="summary-tasks">0 / 0 tasks</span>
+                    </div>
+                    <div class="summary-stat">
+                        <span class="summary-icon">✎</span>
+                        <span id="summary-notes">0 notes</span>
+                    </div>
+                    <div class="summary-stat">
+                        <span class="summary-icon">⏱</span>
+                        <span id="summary-pomodoros">0 pomodoros</span>
+                    </div>
+                </div>
+
+                <!-- Sidebar Footer -->
+                <div id="sidebar-footer">
+                    <button id="export-btn" class="sidebar-action-btn" title="Export data">
+                        <span class="btn-icon">↓</span>
+                        <span>Export</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ===== COURSE NOTES SIDEBAR ===== -->
+            <div id="notes-sidebar" class="hidden">
+                <!-- Search Bar -->
+                <div id="cn-search-container">
+                    <div id="cn-search-wrapper">
+                        <span class="search-icon">🔍</span>
+                        <input id="cn-search-input" type="text" class="form-input" placeholder="Search notes by heading...">
+                        <button id="cn-search-clear" class="search-clear-btn hidden">✕</button>
+                    </div>
+                    <!-- Search Results Dropdown -->
+                    <div id="cn-search-results" class="hidden"></div>
+                </div>
+
+                <!-- Course List -->
+                <div id="cn-course-list-container">
+                    <div id="cn-course-list-header">
+                        <h3 class="sidebar-card-title">Courses</h3>
+                        <button id="cn-add-course-btn" class="cn-icon-btn" title="Add course">＋</button>
+                    </div>
+                    <div id="cn-course-list"></div>
+                </div>
+
+                <!-- Course Stats -->
+                <div id="cn-stats" class="sidebar-card">
+                    <h3 class="sidebar-card-title">Overview</h3>
+                    <div class="summary-stat">
+                        <span class="summary-icon">📚</span>
+                        <span id="cn-stats-courses">0 courses</span>
+                    </div>
+                    <div class="summary-stat">
+                        <span class="summary-icon">📝</span>
+                        <span id="cn-stats-notes">0 notes</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ========== PRODUCTIVITY MAIN PANEL ========== -->
+        <main id="main-panel">
+            <!-- Page Header -->
+            <header id="main-header">
+                <h2 id="viewing-date-text"></h2>
+                <button id="jump-today-btn" class="jump-today-btn hidden">← Back to Today</button>
+            </header>
+
+            <!-- Daily Intention Banner -->
+            <section id="intention-bar" class="content-card hidden">
+                <div id="intention-content">
+                    <span class="intention-icon">🎯</span>
+                    <span id="intention-text"></span>
+                    <button id="intention-edit-btn" class="icon-btn" title="Edit goal">✏</button>
+                </div>
+            </section>
+
+            <!-- Focus Timer -->
+            <section id="timer-section" class="content-card">
+                <div id="timer-widget">
+                    <div id="timer-display">
+                        <svg id="timer-svg" width="100" height="100" viewBox="0 0 120 120">
+                            <circle class="timer-track" cx="60" cy="60" r="52"
+                                fill="none" stroke-width="6"/>
+                            <circle id="timer-progress" class="timer-indicator" cx="60" cy="60" r="52"
+                                fill="none" stroke-width="6"
+                                stroke-dasharray="326.73" stroke-dashoffset="0"
+                                stroke-linecap="round" transform="rotate(-90 60 60)"/>
+                        </svg>
+                        <div id="timer-center">
+                            <span id="timer-time">25:00</span>
+                            <span id="timer-label">Focus</span>
+                        </div>
+                    </div>
+                    <div id="timer-info">
+                        <div id="timer-controls">
+                            <button id="timer-start-btn" class="timer-ctrl-btn primary-btn">Start</button>
+                            <button id="timer-pause-btn" class="timer-ctrl-btn secondary-btn hidden">Pause</button>
+                            <button id="timer-resume-btn" class="timer-ctrl-btn primary-btn hidden">Resume</button>
+                            <button id="timer-reset-btn" class="timer-ctrl-btn secondary-btn">Reset</button>
+                        </div>
+                        <span id="timer-session-count">Sessions: <strong id="timer-sessions">0</strong></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tasks Section -->
+            <section id="tasks-section" class="content-card">
+                <div id="tasks-header">
+                    <h2 class="section-title">Tasks</h2>
+                    <div id="tasks-tabs">
+                        <button id="tasks-tab-today" class="tab-btn active" data-tab="today">Today</button>
+                        <button id="tasks-tab-manage" class="tab-btn" data-tab="manage">Manage Recurring</button>
+                    </div>
+                </div>
+
+                <!-- Progress -->
+                <div id="tasks-progress">
+                    <div id="tasks-progress-bar">
+                        <div id="tasks-progress-fill"></div>
+                    </div>
+                    <span id="tasks-progress-text">0 / 0 completed</span>
+                </div>
+
+                <!-- Today's Tasks -->
+                <div id="tasks-today-view" class="tab-content">
+                    <div id="tasks-today-list"></div>
+                    <p id="tasks-empty-msg" class="empty-msg hidden">
+                        No tasks for today. Go to <strong>Manage Recurring</strong> to add tasks.
+                    </p>
+                </div>
+
+                <!-- Manage Recurring Tasks -->
+                <div id="tasks-manage-view" class="tab-content hidden">
+                    <div id="recurring-tasks-list"></div>
+                    <div id="task-add-form">
+                        <input id="task-add-input" type="text" class="form-input"
+                            placeholder="Add a new recurring task..."/>
+                        <select id="task-add-priority" class="form-select">
+                            <option value="medium">🟡 Medium</option>
+                            <option value="high">🔴 High</option>
+                            <option value="low">🟢 Low</option>
+                        </select>
+                        <button id="task-add-btn" class="primary-btn">Add</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Notes Section -->
+            <section id="notes-section" class="content-card">
+                <div id="notes-header">
+                    <h2 class="section-title">Quick Notes</h2>
+                </div>
+
+                <!-- Note Composer -->
+                <div id="note-composer">
+                    <div id="notes-toolbar">
+                        <button id="note-bold-btn" class="toolbar-btn" title="Bold (Ctrl+B)"><strong>B</strong></button>
+                        <button id="note-italic-btn" class="toolbar-btn" title="Italic (Ctrl+I)"><em>I</em></button>
+                        <button id="note-underline-btn" class="toolbar-btn" title="Underline (Ctrl+U)"><u>U</u></button>
+                        <button id="note-bullet-btn" class="toolbar-btn" title="Bullet list">•−</button>
+                        <span class="toolbar-divider"></span>
+                        <select id="note-priority-select" class="form-select toolbar-select">
+                            <option value="none">No Priority</option>
+                            <option value="high">🔴 High</option>
+                            <option value="medium">🟡 Medium</option>
+                            <option value="low">🟢 Low</option>
+                        </select>
+                    </div>
+                    <div id="note-editor" contenteditable="true" data-placeholder="Write a quick note..."></div>
+                    <div id="note-composer-footer">
+                        <button id="note-save-btn" class="primary-btn">Save Note</button>
+                    </div>
+                </div>
+
+                <!-- Saved Notes List -->
+                <div id="notes-list"></div>
+                <p id="notes-empty-msg" class="empty-msg hidden">No notes yet today.</p>
+            </section>
+        </main>
+
+        <!-- ========== COURSE NOTES MAIN PANEL ========== -->
+        <main id="cn-main-panel" class="hidden">
+            <!-- No Course Selected State -->
+            <div id="cn-empty-state">
+                <div class="cn-empty-graphic">📓</div>
+                <h2>Select a course to get started</h2>
+                <p>Choose a course from the sidebar or create a new one.</p>
+            </div>
+
+            <!-- Course View (when a course is selected) -->
+            <div id="cn-course-view" class="hidden">
+                <!-- Course Header -->
+                <header id="cn-course-header">
+                    <div id="cn-course-title-area">
+                        <h2 id="cn-course-name"></h2>
+                        <button id="cn-rename-course-btn" class="icon-btn" title="Rename course">✏</button>
+                        <button id="cn-delete-course-btn" class="icon-btn cn-delete-icon" title="Delete course">🗑</button>
+                    </div>
+                    <button id="cn-new-note-btn" class="primary-btn">
+                        <span>＋</span> New Note
+                    </button>
+                </header>
+
+                <!-- Note Editor (hidden until creating/editing) -->
+                <section id="cn-note-editor-section" class="content-card hidden">
+                    <div id="cn-editor-header">
+                        <h3 id="cn-editor-title">New Note</h3>
+                        <button id="cn-editor-close-btn" class="icon-btn" title="Close editor">✕</button>
+                    </div>
+                    <input id="cn-note-heading-input" type="text" class="form-input cn-heading-input"
+                        placeholder="Note heading / title...">
+                    <div id="cn-note-toolbar">
+                        <button id="cn-bold-btn" class="toolbar-btn" title="Bold"><strong>B</strong></button>
+                        <button id="cn-italic-btn" class="toolbar-btn" title="Italic"><em>I</em></button>
+                        <button id="cn-underline-btn" class="toolbar-btn" title="Underline"><u>U</u></button>
+                        <button id="cn-bullet-btn" class="toolbar-btn" title="Bullet list">•−</button>
+                        <button id="cn-heading-btn" class="toolbar-btn" title="Heading">H</button>
+                    </div>
+                    <div id="cn-note-body-editor" contenteditable="true" data-placeholder="Start writing your note..."></div>
+                    <div id="cn-editor-footer">
+                        <button id="cn-editor-cancel-btn" class="secondary-btn">Cancel</button>
+                        <button id="cn-editor-save-btn" class="primary-btn">Save Note</button>
+                    </div>
+                </section>
+
+                <!-- Saved Notes List -->
+                <div id="cn-notes-list"></div>
+                <p id="cn-notes-empty" class="empty-msg hidden">No notes in this course yet. Click <strong>＋ New Note</strong> to start.</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- ========== MODALS ========== -->
+
+    <!-- Daily Intention Modal -->
+    <div id="intention-modal" class="modal-overlay hidden">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h2>🎯 What's your main goal for today?</h2>
+                <p class="modal-subtitle">Set an intention to stay focused throughout the day.</p>
+            </div>
+            <div class="modal-body">
+                <textarea id="intention-modal-input" class="form-textarea"
+                    placeholder="e.g., Ship the new feature, finish the report, clear my inbox..."
+                    rows="3"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button id="intention-modal-skip-btn" class="secondary-btn">Skip for now</button>
+                <button id="intention-modal-save-btn" class="primary-btn">Set My Goal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Task Edit Modal -->
+    <div id="task-edit-modal" class="modal-overlay hidden">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h2>Edit Task</h2>
+            </div>
+            <div class="modal-body">
+                <label class="form-label" for="task-edit-title">Task Name</label>
+                <input id="task-edit-title" type="text" class="form-input" placeholder="Task title..."/>
+                <label class="form-label" for="task-edit-priority">Priority</label>
+                <select id="task-edit-priority" class="form-select">
+                    <option value="medium">🟡 Medium</option>
+                    <option value="high">🔴 High</option>
+                    <option value="low">🟢 Low</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button id="task-edit-cancel-btn" class="secondary-btn">Cancel</button>
+                <button id="task-edit-save-btn" class="primary-btn">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div id="export-modal" class="modal-overlay hidden">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h2>📥 Export Data</h2>
+                <p class="modal-subtitle">Download your notes and tasks for reference.</p>
+            </div>
+            <div class="modal-body">
+                <label class="form-label" for="export-range-select">Date Range</label>
+                <select id="export-range-select" class="form-select">
+                    <option value="day">Current Day</option>
+                    <option value="week">This Week (Mon – Sun)</option>
+                </select>
+                <label class="form-label" for="export-format-select">Format</label>
+                <select id="export-format-select" class="form-select">
+                    <option value="txt">Plain Text (.txt)</option>
+                    <option value="pdf">PDF (via Print)</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button id="export-cancel-btn" class="secondary-btn">Cancel</button>
+                <button id="export-confirm-btn" class="primary-btn">Export</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Course Modal -->
+    <div id="cn-add-course-modal" class="modal-overlay hidden">
+        <div class="modal-dialog modal-dialog-sm">
+            <div class="modal-header">
+                <h2>📚 New Course</h2>
+                <p class="modal-subtitle">Create a notebook for your course.</p>
+            </div>
+            <div class="modal-body">
+                <label class="form-label" for="cn-course-name-input">Course Name</label>
+                <input id="cn-course-name-input" type="text" class="form-input" placeholder="e.g., Math 101, Physics, CS 201..."/>
+            </div>
+            <div class="modal-footer">
+                <button id="cn-add-course-cancel-btn" class="secondary-btn">Cancel</button>
+                <button id="cn-add-course-save-btn" class="primary-btn">Create Course</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rename Course Modal -->
+    <div id="cn-rename-course-modal" class="modal-overlay hidden">
+        <div class="modal-dialog modal-dialog-sm">
+            <div class="modal-header">
+                <h2>✏ Rename Course</h2>
+            </div>
+            <div class="modal-body">
+                <label class="form-label" for="cn-rename-input">Course Name</label>
+                <input id="cn-rename-input" type="text" class="form-input" placeholder="New course name..."/>
+            </div>
+            <div class="modal-footer">
+                <button id="cn-rename-cancel-btn" class="secondary-btn">Cancel</button>
+                <button id="cn-rename-save-btn" class="primary-btn">Rename</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="confirm-modal" class="modal-overlay hidden">
+        <div class="modal-dialog modal-dialog-sm">
+            <div class="modal-header">
+                <h2 id="confirm-modal-title">Confirm</h2>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-modal-message"></p>
+            </div>
+            <div class="modal-footer">
+                <button id="confirm-cancel-btn" class="secondary-btn">Cancel</button>
+                <button id="confirm-ok-btn" class="primary-btn danger-btn">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden">
+        <span id="toast-message"></span>
+    </div>
+
+    <!-- Scripts (dependency order) -->
+    <script src="storage.js"></script>
+    <script src="calendar.js"></script>
+    <script src="intention.js"></script>
+    <script src="timer.js"></script>
+    <script src="tasks.js"></script>
+    <script src="notes.js"></script>
+    <script src="export.js"></script>
+    <script src="courseNotes.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
