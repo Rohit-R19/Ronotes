@@ -514,6 +514,32 @@ body {
     white-space: nowrap;
 }
 
+/* --- In-Course Notes Search --- */
+
+#cn-notes-search-container {
+    margin-bottom: 16px;
+}
+
+#cn-notes-search-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+#cn-notes-search-wrapper .search-icon {
+    position: absolute;
+    left: 12px;
+    font-size: 13px;
+    line-height: 1;
+    pointer-events: none;
+    z-index: 1;
+}
+
+#cn-notes-search-input {
+    padding-left: 36px;
+    padding-right: 32px;
+}
+
 .cn-search-empty {
     text-align: center;
     color: #5a5957;
@@ -1494,6 +1520,12 @@ body {
     align-items: center;
     gap: 12px;
     margin-bottom: 12px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.cn-note-card:not(.expanded) .cn-note-card-header {
+    margin-bottom: 0;
 }
 
 .cn-note-heading {
@@ -1502,6 +1534,17 @@ body {
     color: #e8e6e3;
     margin: 0;
     flex: 1;
+}
+
+.cn-note-chevron {
+    font-size: 11px;
+    color: #5a5957;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.cn-note-card.expanded .cn-note-chevron {
+    transform: rotate(180deg);
 }
 
 .cn-note-timestamp {
@@ -1522,11 +1565,16 @@ body {
 }
 
 .cn-note-content {
+    display: none;
     font-size: 14px;
     color: #8b8a88;
     line-height: 1.7;
     word-wrap: break-word;
     overflow-wrap: break-word;
+}
+
+.cn-note-card.expanded .cn-note-content {
+    display: block;
 }
 
 .cn-note-content b,

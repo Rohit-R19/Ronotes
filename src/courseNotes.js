@@ -13,6 +13,8 @@ class CourseNotesManager {
         // State
         this.selectedCourseId = null;
         this.editingNoteId = null; // null = new note, string = editing existing
+        this.notesFilterQuery = ''; // in-course notes search
+        this.expandedNoteIds = new Set(); // which notes are showing their content
 
         // Sidebar DOM
         this.searchInput = document.getElementById('cn-search-input');
@@ -62,6 +64,10 @@ class CourseNotesManager {
         // Notes List
         this.notesList = document.getElementById('cn-notes-list');
         this.notesEmpty = document.getElementById('cn-notes-empty');
+
+        // In-Course Notes Search
+        this.notesSearchInput = document.getElementById('cn-notes-search-input');
+        this.notesSearchClear = document.getElementById('cn-notes-search-clear');
 
         // Confirm modal (shared)
         this.confirmModal = document.getElementById('confirm-modal');
@@ -237,7 +243,7 @@ class CourseNotesManager {
             }
         });
 
-        // ── Notes list — delegate edit/delete ──
+        // ── Notes list — delegate edit/delete/expand ──
         this.notesList.addEventListener('click', (e) => {
             const card = e.target.closest('.cn-note-card');
             if (!card) return;
@@ -246,7 +252,18 @@ class CourseNotesManager {
                 this._openEditor(card.dataset.id);
             } else if (e.target.closest('.cn-note-delete-btn')) {
                 this._confirmDeleteNote(card.dataset.id);
+            } else if (e.target.closest('.cn-note-card-header')) {
+                this._toggleNoteExpanded(card.dataset.id);
             }
+        });
+
+        // ── In-Course Notes Search ──
+        this.notesSearchInput.addEventListener('input', () => this._onNotesSearch());
+        this.notesSearchClear.addEventListener('click', () => {
+            this.notesSearchInput.value = '';
+            this.notesFilterQuery = '';
+            this.notesSearchClear.classList.add('hidden');
+            this._renderNotesList();
         });
     }
 
@@ -298,6 +315,27 @@ class CourseNotesManager {
 
     _escapeRegex(str) {
         return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    /**
+     * Filters the currently open course's notes by heading/content.
+     */
+    _onNotesSearch() {
+        this.notesFilterQuery = this.notesSearchInput.value.trim();
+        this.notesSearchClear.classList.toggle('hidden', !this.notesFilterQuery);
+        this._renderNotesList();
+    }
+
+    _toggleNoteExpanded(noteId) {
+        const card = this.notesList.querySelector(`.cn-note-card[data-id="${noteId}"]`);
+        if (!card) return;
+
+        const isExpanded = card.classList.toggle('expanded');
+        if (isExpanded) {
+            this.expandedNoteIds.add(noteId);
+        } else {
+            this.expandedNoteIds.delete(noteId);
+        }
     }
 
     /* ── Private: Course CRUD ────────────────────────── */
@@ -386,6 +424,12 @@ class CourseNotesManager {
 
         // Close editor if open
         this._closeEditor();
+
+        // Reset in-course search and collapse notes for a clean view
+        this.notesFilterQuery = '';
+        this.notesSearchInput.value = '';
+        this.notesSearchClear.classList.add('hidden');
+        this.expandedNoteIds.clear();
 
         // Render notes
         this._renderNotesList();
@@ -551,20 +595,39 @@ class CourseNotesManager {
         this.notesList.innerHTML = '';
 
         if (notes.length === 0) {
+            this.notesEmpty.textContent = 'No notes in this course yet. Click ＋ New Note to start.';
             this.notesEmpty.classList.remove('hidden');
             return;
         }
-
-        this.notesEmpty.classList.add('hidden');
 
         // Sort newest first
         const sorted = [...notes].sort(
             (a, b) => new Date(b.updatedAt) - new Date(a.updatedAt)
         );
 
-        sorted.forEach(note => {
+        // Filter by in-course search query (heading + content)
+        const query = this.notesFilterQuery.toLowerCase();
+        const filtered = query
+            ? sorted.filter(note =>
+                note.heading.toLowerCase().includes(query) ||
+                this._stripHtml(note.content).toLowerCase().includes(query)
+              )
+            : sorted;
+
+        if (filtered.length === 0) {
+            this.notesEmpty.textContent = 'No notes match your search.';
+            this.notesEmpty.classList.remove('hidden');
+            return;
+        }
+
+        this.notesEmpty.classList.add('hidden');
+
+        filtered.forEach(note => {
             const card = document.createElement('div');
             card.className = 'cn-note-card content-card';
+            if (this.expandedNoteIds.has(note.id)) {
+                card.classList.add('expanded');
+            }
             card.dataset.id = note.id;
 
             // Header row
@@ -574,6 +637,10 @@ class CourseNotesManager {
             const heading = document.createElement('h3');
             heading.className = 'cn-note-heading';
             heading.textContent = note.heading;
+
+            const chevron = document.createElement('span');
+            chevron.className = 'cn-note-chevron';
+            chevron.textContent = '▾';
 
             const timestamp = document.createElement('span');
             timestamp.className = 'cn-note-timestamp';
@@ -598,8 +665,9 @@ class CourseNotesManager {
             header.appendChild(heading);
             header.appendChild(timestamp);
             header.appendChild(actions);
+            header.appendChild(chevron);
 
-            // Content
+            // Content (only visible when the card is expanded)
             const content = document.createElement('div');
             content.className = 'cn-note-content';
             content.innerHTML = note.content;
@@ -624,6 +692,9 @@ class CourseNotesManager {
     }
 
     _scrollToNote(noteId) {
+        this.expandedNoteIds.add(noteId);
+        this._renderNotesList();
+
         setTimeout(() => {
             const card = this.notesList.querySelector(`.cn-note-card[data-id="${noteId}"]`);
             if (card) {
@@ -635,6 +706,12 @@ class CourseNotesManager {
     }
 
     /* ── Private: Helpers ────────────────────────────── */
+
+    _stripHtml(html) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = html;
+        return tmp.textContent || tmp.innerText || '';
+    }
 
     _formatDate(isoString) {
         const date = new Date(isoString);
